@@ -16,7 +16,7 @@ Projeto desenvolvido na UNIVESP para auxiliar cidadãos a encontrarem pontos de 
 ## 📦 Instalação
 Clone o repositório:
 
-git clone https://github.com/BrunoMariano2797/DescarteCerto.git
+git clone https://github.com/nakasonemarcelo/DescarteCerto.git
 cd DescarteCerto
 Crie o ambiente virtual e instale dependências:
 
