@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'pontos/css/site.css' %}" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <title>Descarte Certo</title>
+</head>
+
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+    {% include "pontos/partials/cabecalho.html" %}
+
+    <main class="container py-5" id="conteudo">
+        <section class="hero-panel p-4 p-md-5 mb-5" aria-labelledby="titulo-principal">
+            <p class="hero-eyebrow text-uppercase fw-bold small mb-2">
+                Descarte consciente, cidade melhor
+            </p>
+            <h1 class="display-6 fw-bold" id="titulo-principal">Encontre um ponto de coleta</h1>
+            <p class="lead">
+                Consulte locais adequados para dar o destino correto aos seus resíduos em São Paulo.
+            </p>
+
+            <form action="{% url 'buscar' %}" method="get" role="search" aria-label="Buscar resíduos">
+                <label for="busca" class="form-label">Qual resíduo você quer descartar?</label>
+                <div class="input-group">
+                    <input class="form-control" type="text" id="busca" name="q"
+                        placeholder="Ex.: papel, plástico, vidro..." aria-describedby="busca-ajuda" required>
+                    <button class="btn btn-accent" type="submit">Pesquisar</button>
+                </div>
+                <div id="busca-ajuda" class="form-text">
+                    Digite o tipo de resíduo para encontrar pontos que o recebem.
+                </div>
+            </form>
+        </section>
+
+        <h2 class="h3 mb-4" id="titulo-pontos">Pontos de coleta</h2>
+        <div class="row g-4" aria-labelledby="titulo-pontos">
+            {% for ponto in pontos %}
+            <div class="col-12 col-lg-6">
+                <article class="card site-card h-100" aria-labelledby="ponto-titulo-{{ ponto.id }}">
+                    <div class="card-body">
+                        <h3 class="card-title h4" id="ponto-titulo-{{ ponto.id }}">{{ ponto.nome }}</h3>
+                        <p class="mb-2">
+                            <strong>Endereço:</strong> {{ ponto.endereco|linebreaksbr }}
+                            <a class="link-dark fw-semibold"
+                                href="https://www.google.com/maps/search/?api=1&amp;query={{ ponto.endereco|urlencode }}"
+                                target="_blank" rel="noopener noreferrer"
+                                aria-label="Ver {{ ponto.nome }} no Google Maps (abre em nova aba)">
+                                Ver no Google Maps <span aria-hidden="true">↗</span>
+                            </a>
+                        </p>
+                        <p class="mb-2"><strong>Horário:</strong> {{ ponto.horario_funcionamento }}</p>
+                        {% if ponto.descricao %}
+                        <p>{{ ponto.descricao }}</p>
+                        {% endif %}
+                        <div class="ratio ratio-16x9 overflow-hidden mb-3 map-frame">
+                            <iframe
+                                src="https://www.google.com/maps?q={{ ponto.endereco|urlencode }}&amp;output=embed"
+                                allowfullscreen loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Mapa de localização: {{ ponto.nome }}, {{ ponto.endereco }}">
+                            </iframe>
+                        </div>
+                        <p class="fw-semibold mb-2">Resíduos aceitos</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% for residuo in ponto.residuos_aceitos.all %}
+                            <span class="badge badge-accent">{{ residuo.nome }}</span>
+                            {% empty %}
+                            <span>Nenhum resíduo informado.</span>
+                            {% endfor %}
+                        </div>
+                        <a class="btn btn-accent"
+                            href="{% url 'detalhes' ponto.id %}"
+                            aria-label="Ver detalhes de {{ ponto.nome }}">
+                            Ver detalhes
+                        </a>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-dark mb-0" role="status">Nenhum ponto de coleta cadastrado.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'pontos/css/site.css' %}" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <title>Busca - Descarte Certo</title>
+</head>
+
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+    {% include "pontos/partials/cabecalho.html" %}
+
+    <main class="container py-5" id="conteudo">
+        <a class="btn btn-accent mb-4" href="{% url 'inicio' %}">
+            ← Voltar para a página inicial
+        </a>
+
+        <header class="page-heading mb-4">
+            <p class="text-uppercase fw-bold mb-1">Descarte Certo / Busca</p>
+            <h1 class="display-5 mb-2">Resultados da busca</h1>
+            {% if termo %}
+            <p class="mb-0">Filtro aplicado: <strong>{{ termo }}</strong></p>
+            {% else %}
+            <p class="mb-0">Todos os pontos de coleta</p>
+            {% endif %}
+        </header>
+
+        <form action="{% url 'buscar' %}" method="get" class="mb-4"
+            role="search" aria-label="Filtrar pontos de coleta">
+            <label for="filtro-residuo" class="form-label">Filtrar por resíduo</label>
+            <div class="input-group">
+                <input class="form-control" type="search" id="filtro-residuo" name="q"
+                    value="{{ termo }}" placeholder="Ex.: papel, cobre, plástico...">
+                <button class="btn btn-accent" type="submit">Pesquisar</button>
+                <a class="btn btn-outline-secondary" href="{% url 'buscar' %}">Limpar</a>
+            </div>
+        </form>
+
+        <div class="row g-4" role="region" aria-label="Resultados encontrados">
+            {% for ponto in pontos %}
+            <div class="col-12 col-lg-6">
+                <article class="card result-card h-100" aria-labelledby="ponto-titulo-{{ ponto.id }}">
+                    <div class="card-body">
+                        <h2 class="card-title h4" id="ponto-titulo-{{ ponto.id }}">{{ ponto.nome }}</h2>
+                        <p class="mb-2"><strong>Endereço:</strong> {{ ponto.endereco|linebreaksbr }}</p>
+                        <a class="link-dark fw-semibold d-inline-block mb-3"
+                            href="https://www.google.com/maps/search/?api=1&amp;query={{ ponto.endereco|urlencode }}"
+                            target="_blank" rel="noopener noreferrer"
+                            aria-label="Ver {{ ponto.nome }} no Google Maps (abre em nova aba)">
+                            Ver no Google Maps <span aria-hidden="true">↗</span>
+                        </a>
+                        <p class="mb-3"><strong>Horário:</strong> {{ ponto.horario_funcionamento }}</p>
+                        <div class="ratio ratio-16x9 overflow-hidden mb-3 map-frame">
+                            <iframe
+                                src="https://www.google.com/maps?q={{ ponto.endereco|urlencode }}&amp;output=embed"
+                                allowfullscreen loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Mapa de localização: {{ ponto.nome }}, {{ ponto.endereco }}">
+                            </iframe>
+                        </div>
+                        <p class="fw-bold text-uppercase mb-2">Resíduos aceitos</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% for residuo in ponto.residuos_aceitos.all %}
+                            <span class="badge badge-accent">{{ residuo.nome }}</span>
+                            {% empty %}
+                            <span>Nenhum resíduo informado.</span>
+                            {% endfor %}
+                        </div>
+                        <a class="btn btn-accent" href="{% url 'detalhes' ponto.id %}"
+                            aria-label="Ver detalhes de {{ ponto.nome }}">Ver detalhes</a>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-dark mb-0" role="status">
+                    Nenhum ponto de coleta encontrado para esse resíduo.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+
+</html>

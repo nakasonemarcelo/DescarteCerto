@@ -1,0 +1,35 @@
+<div class="site-topbar">
+    <div class="container">
+        <span>Descarte responsável para uma cidade mais limpa</span>
+        <span>Informação e serviços ambientais</span>
+    </div>
+</div>
+
+<nav class="navbar" aria-label="Navegação principal">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <a class="navbar-brand fw-bold text-decoration-none" href="{% url 'inicio' %}"
+            aria-label="Descarte Certo - página inicial">
+            <span class="brand-mark" aria-hidden="true">♻</span>
+            <span class="brand-name">Descarte <strong>Certo</strong><small>São Paulo</small></span>
+        </a>
+
+        <div class="site-nav d-flex flex-wrap align-items-center small" aria-label="Serviços">
+            <a class="nav-link" href="{% url 'pontos_de_coleta' %}"
+                {% if request.resolver_match.url_name == 'pontos_de_coleta' or request.resolver_match.url_name == 'inicio' or request.resolver_match.url_name == 'buscar' or request.resolver_match.url_name == 'detalhes' %}aria-current="page"{% endif %}>
+                Pontos de coleta
+            </a>
+            <a class="nav-link" href="{% url 'residuos_permitidos' %}"
+                {% if request.resolver_match.url_name == 'residuos_permitidos' %}aria-current="page"{% endif %}>
+                Resíduos permitidos
+            </a>
+            <a class="nav-link" href="{% url 'denuncia' %}"
+                {% if request.resolver_match.url_name == 'denuncia' %}aria-current="page"{% endif %}>
+                Denúncia
+            </a>
+            <a class="nav-link" href="{% url 'analytics' %}"
+                {% if request.resolver_match.url_name == 'analytics' %}aria-current="page"{% endif %}>
+                Analytics
+            </a>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,10 @@
+<div class="analytics-horizontal-row">
+    <span class="analytics-horizontal-label">{{ item.label }}</span>
+    <div class="analytics-horizontal-track" aria-hidden="true">
+        <div class="analytics-horizontal-bar"
+            style="--bar-width: {{ item.bar_width }}%; --chart-color: {{ color }};"></div>
+    </div>
+    <span class="analytics-horizontal-value">
+        {{ item.display_value }}{% if item.unit %}<small>{{ item.unit }}</small>{% endif %}
+    </span>
+</div>
